@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+**/.venv/
 /.pnpm-store/
 /.pnp
 .pnp.*
@@ -13,6 +14,12 @@
 
 # testing
 /coverage
+**/.pytest_cache/
+
+# python
+**/__pycache__/
+*.py[cod]
+*.egg-info/
 
 # next.js
 /.next/
@@ -39,6 +46,15 @@ yarn-error.log*
 next-env.d.ts
 *.tsbuildinfo
 /dist/
+/build/
 /.wrangler/
 /outputs/
 /work/
+/logs/
+
+# local SQLite databases and journals
+*.db
+*.db-wal
+*.db-shm
+/database/backups/*
+!/database/backups/.gitkeep

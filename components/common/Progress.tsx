@@ -1,0 +1,1 @@
+export function Progress({ value }: { value:number }) { const safe=Math.max(0,Math.min(100,value)); return <div className="progress" aria-label={`进度 ${safe}%`}><span style={{width:`${safe}%`}} /></div>; }

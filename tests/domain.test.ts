@@ -1,0 +1,12 @@
+import assert from "node:assert/strict"; import test from "node:test";
+import { getMasteryLevel } from "../utils/mastery.ts";
+import { filterKnowledgeByGrade } from "../data/mock/topics.ts";
+import { mockQuestions } from "../data/mock/questions.ts";
+import { getAnsweredCount,getRendererKind,getUnansweredCount,isAnswered } from "../utils/quiz.ts";
+import { canClearData,isApiKeyConfigured } from "../utils/settings.ts";
+test("掌握度边界",()=>{assert.deepEqual([59,60,79,80,89,90,100].map(getMasteryLevel),["薄弱","一般","一般","掌握","掌握","熟练","熟练"])});
+test("年级过滤不会向初一暴露初三专题",()=>{const names=filterKnowledgeByGrade("初一").map(x=>x.name);assert.ok(names.includes("实数"));assert.ok(!names.includes("二次函数图像与性质"));assert.ok(!names.includes("一元二次方程"))});
+test("题型渲染逻辑",()=>{assert.equal(getRendererKind("选择题"),"choice");assert.equal(getRendererKind("填空题"),"fill");assert.equal(getRendererKind("计算题"),"calculation");assert.equal(getRendererKind("解答题"),"solution")});
+test("答题状态与未答数量",()=>{assert.equal(isAnswered("  "),false);const answers={q1:"x = 2",q2:""};assert.equal(getAnsweredCount(mockQuestions,answers),1);assert.equal(getUnansweredCount(mockQuestions,answers),mockQuestions.length-1)});
+test("API Key 为空时测试连接失败",()=>{assert.equal(isApiKeyConfigured(""),false);assert.equal(isApiKeyConfigured("   "),false)});
+test("清空数据确认文字必须完全匹配",()=>{assert.equal(canClearData("确认清空"),true);assert.equal(canClearData("确认清空 "),false);assert.equal(canClearData("清空"),false)});

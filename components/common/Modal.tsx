@@ -1,0 +1,2 @@
+import type { ReactNode } from "react";
+export function Modal({ title, children, onClose }: { title:string; children:ReactNode; onClose:()=>void }) { return <div className="modal-back" onMouseDown={onClose} role="presentation"><div className="modal" role="dialog" aria-modal="true" aria-label={title} onMouseDown={e=>e.stopPropagation()}><div className="modal-head"><h3>{title}</h3><button onClick={onClose} aria-label="关闭">×</button></div>{children}</div></div>; }

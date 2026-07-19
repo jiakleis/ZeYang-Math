@@ -1,98 +1,66 @@
-# vinext-starter
+# 泽洋初中数学学习系统
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+面向初中学生的个人数学学习系统，提供模拟智能练习、答题、结果分析、薄弱专题、错题复习与学习数据展示。
 
-## Prerequisites
+## 当前阶段
 
-- Node.js `>=22.13.0`
+Phase 1.5：前端工程重构与正式开发基础建设。当前不接入 DeepSeek API，不建立正式数据库。
 
-## Quick Start
+## 已完成功能
+
+- 首页学习概览、今日任务与学习记录
+- 按年级联动筛选专题，配置并生成模拟练习
+- 四类题型渲染、真实前端倒计时、答题卡与提交确认
+- 模拟结果、薄弱知识点、错题筛选及学习趋势
+- 设置在 `sessionStorage` 中保留；API Key 默认为空
+- 清空模拟数据的严格确认文字校验
+- 统一 Modal/Toast，未使用浏览器原生 `alert`
+
+## 技术栈
+
+TypeScript、React 19、Next.js 16 API、Vinext/Vite、ESLint、Node.js Test Runner。
+
+## 目录
+
+- `app/`：路由入口与全局样式
+- `components/`：layout、common 及各业务页面组件
+- `types/`：按领域拆分的正式类型
+- `data/mock/`：按业务拆分的模拟数据
+- `services/`：AI、练习、批改、错题、掌握度与设置服务接口
+- `utils/`：掌握度、答题状态与确认规则
+- `tests/`：领域单元测试及构建产物基础渲染测试
+
+## 安装与运行
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
+```
+
+浏览器访问终端输出的本地地址。
+
+## 构建、Lint 与测试
+
+```bash
 npm run build
+npm run lint
+npm test
 ```
 
-This starter does not use `wrangler.jsonc`.
+也可使用 `pnpm build`、`pnpm lint`、`pnpm test`。
 
-## Included Shape
+## 仍为模拟功能的内容
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+题目生成、主观题批改、变式题、连接测试、学习记录、掌握度、错题及清空数据均为本地模拟；服务层不会发送网络请求。设置仅在当前浏览器会话保存。
 
-## Workspace Auth Headers
+## 安全说明
 
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
+仓库不包含真实 API Key。API Key 输入框默认空白，本阶段不应输入生产密钥；即使填写也只存于当前会话，MockAIService 不会访问 DeepSeek。
 
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
+## 模板代码处理
 
-Treat the full name as optional and fall back to email when it is absent:
+已移除 ChatGPT 登录辅助、空 `src/components`/`src/data`/`src/types` 入口和过期模板测试。`worker/`、`vite.config.ts` 与 Cloudflare 构建插件暂时保留，因为 Vinext 的本地构建和渲染测试依赖其 Worker 产物；D1/Drizzle 示例将在确认迁移出 Vinext 构建链后再安全删除。
 
-```tsx
-import { headers } from "next/headers";
+## 后续阶段
 
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+建议下一阶段先确定本地数据模型与迁移策略，再实现安全的服务端 DeepSeek 代理、结构化输出校验、内容哈希去重、失败重试与可观测性。不要在浏览器端持久化或直接发送真实密钥。

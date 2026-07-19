@@ -1,0 +1,57 @@
+请根据以下约束生成初中数学题目：
+- 知识点ID：{knowledge_point_id}
+- 知识点名称：{knowledge_point_name}
+- 年级范围：{grade_scope}
+- 考试类别：{exam_category}
+- 内容分类：{category}
+- 难度：{difficulty}
+- 题型：{question_types}
+- 题目数量：{requested_count}
+- 出题提示：{ai_prompt_hint}
+- 额外限制：{ai_restriction}
+
+输出必须严格符合 question-generation.v1，顶层只能包含 schemaVersion 和 questions：
+{{
+  "schemaVersion": "question-generation.v1",
+  "questions": [
+    {{
+      "questionType": "choice",
+      "difficulty": "medium",
+      "stem": "示例题干",
+      "options": [
+        {{"key": "A", "content": "选项A"}},
+        {{"key": "B", "content": "选项B"}},
+        {{"key": "C", "content": "选项C"}},
+        {{"key": "D", "content": "选项D"}}
+      ],
+      "standardAnswer": "A",
+      "explanation": "示例解析",
+      "scoringCriteria": null,
+      "keySteps": [],
+      "commonMistakes": [],
+      "totalScore": 4
+    }}
+  ]
+}}
+
+字段规则：
+- schemaVersion 必须且只能是 "question-generation.v1"。
+- questions 必须是数组，长度必须为 {requested_count}。
+- questionType 必须是以下值之一：choice、fill、calculation、solution，并符合请求题型。
+- difficulty 必须是以下值之一：easy、medium、hard，并等于请求难度。
+- stem、standardAnswer、explanation 必须是非空字符串。
+- choice 必须返回4个options，key依次为A、B、C、D，standardAnswer必须是其中一个key。
+- fill、calculation、solution不要返回options；没有值的可选字段必须使用null。
+- scoringCriteria中的每项只能包含criterionId、description、score，score必须大于0。
+- keySteps和commonMistakes必须是字符串数组。
+- totalScore必须大于0。
+
+严格禁止：
+- 不要返回Markdown代码块。
+- 不要返回解释文字或JSON之外的任何内容。
+- 不要增加任何额外字段。
+- 不要返回candidateId或knowledgePoint。
+- 不要使用schema_version、question_type、answer或score作为字段名。
+- 不要省略schemaVersion、questions、questionType、difficulty、stem、standardAnswer、explanation、totalScore。
+
+只返回JSON对象。
