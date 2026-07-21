@@ -15,6 +15,7 @@ class Settings:
     api_v1_prefix: str = "/api/v1"
     database_url: str = DEFAULT_DATABASE_URL
     debug: bool = False
+    application_mode: str = "student"
     ai_enabled: bool = False
     ai_provider: str = "fake"
     ai_model: str = "fake-question-model"
@@ -48,6 +49,7 @@ def get_settings() -> Settings:
     return Settings(
         database_url=os.getenv("ZEYANG_DATABASE_URL", DEFAULT_DATABASE_URL),
         debug=os.getenv("ZEYANG_DEBUG", "false").lower() == "true",
+        application_mode=os.getenv("APPLICATION_MODE", "student"),
         ai_enabled=os.getenv("AI_ENABLED", "false").lower() == "true",
         ai_provider=os.getenv("AI_PROVIDER", "fake"),
         ai_model=os.getenv("AI_MODEL", "fake-question-model"),

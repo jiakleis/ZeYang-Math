@@ -1,66 +1,126 @@
 # 泽洋初中数学学习系统
 
-面向初中学生的个人数学学习系统，提供模拟智能练习、答题、结果分析、薄弱专题、错题复习与学习数据展示。
+面向初中学生的个人数学学习系统，提供智能练习、答题、结果分析、薄弱专题、错题复习与学习数据展示。
 
-## 当前阶段
+## 功能特性
 
-Phase 1.5：前端工程重构与正式开发基础建设。当前不接入 DeepSeek API，不建立正式数据库。
+- **首页学习概览**：今日任务、学习记录、掌握度进度
+- **智能练习生成**：按年级联动筛选专题，配置并生成练习
+- **答题系统**：四类题型渲染、倒计时、答题卡与提交确认
+- **结果分析**：模拟结果、薄弱知识点、学习趋势图表
+- **错题复习**：错题筛选、分类复习、掌握度追踪
+- **学习数据**：学习趋势、知识点掌握度统计
+- **AI 管理**：AI Provider 配置（支持 DeepSeek）、题目生成、题库发布
 
-## 已完成功能
+## 软件截图
 
-- 首页学习概览、今日任务与学习记录
-- 按年级联动筛选专题，配置并生成模拟练习
-- 四类题型渲染、真实前端倒计时、答题卡与提交确认
-- 模拟结果、薄弱知识点、错题筛选及学习趋势
-- 设置在 `sessionStorage` 中保留；API Key 默认为空
-- 清空模拟数据的严格确认文字校验
-- 统一 Modal/Toast，未使用浏览器原生 `alert`
+| 首页 | 练习 |
+|:---:|:---:|
+| ![首页](screenshots/01_首页.png) | ![练习](screenshots/02_练习.png) |
+
+| 答题 | 错题 |
+|:---:|:---:|
+| ![答题](screenshots/03_答题.png) | ![错题](screenshots/04_错题.png) |
+
+| AI 管理 |
+|:---:|
+| ![AI管理](screenshots/06_AI管理.png) |
 
 ## 技术栈
 
-TypeScript、React 19、Next.js 16 API、Vinext/Vite、ESLint、Node.js Test Runner。
+### 前端
+- TypeScript、React 19、Next.js 16
+- Vinext/Vite、ESLint、Node.js Test Runner
+- Tailwind CSS 3
 
-## 目录
+### 后端
+- Python 3.14、FastAPI、SQLAlchemy 2.x
+- Alembic（数据库迁移）、httpx
+- PyInstaller（桌面打包）
 
-- `app/`：路由入口与全局样式
-- `components/`：layout、common 及各业务页面组件
-- `types/`：按领域拆分的正式类型
-- `data/mock/`：按业务拆分的模拟数据
-- `services/`：AI、练习、批改、错题、掌握度与设置服务接口
-- `utils/`：掌握度、答题状态与确认规则
-- `tests/`：领域单元测试及构建产物基础渲染测试
+## 目录结构
+
+```
+.
+├── app/                 # Next.js 路由入口与全局样式
+├── components/          # UI 组件（layout、common、业务页面）
+├── types/              # TypeScript 类型定义
+├── data/mock/          # 模拟数据
+├── services/           # 前端服务层
+├── backend/            # FastAPI 后端
+│   ├── app/            # 应用代码
+│   ├── tests/          # 后端测试
+│   └── alembic/        # 数据库迁移
+├── database/           # 数据库种子数据
+├── desktop/            # 桌面应用入口
+├── packaging/          # PyInstaller 打包配置
+└── docs/               # 项目文档
+```
 
 ## 安装与运行
+
+### 前端开发
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-浏览器访问终端输出的本地地址。
-
-## 构建、Lint 与测试
+### 后端开发
 
 ```bash
-npm run build
-npm run lint
-npm test
+cd backend
+pip install -e .
+python -m uvicorn app.main:app --reload
 ```
 
-也可使用 `pnpm build`、`pnpm lint`、`pnpm test`。
+### 桌面应用
 
-## 仍为模拟功能的内容
+```bash
+cd backend
+pip install -e .
+python -m desktop.launcher
+```
 
-题目生成、主观题批改、变式题、连接测试、学习记录、掌握度、错题及清空数据均为本地模拟；服务层不会发送网络请求。设置仅在当前浏览器会话保存。
+管理员模式：
+
+```bash
+python -m desktop.launcher --admin
+```
+
+## 构建与测试
+
+```bash
+# 前端构建
+pnpm build
+
+# 前端 Lint
+pnpm lint
+
+# 前端测试
+pnpm test
+
+# 后端测试
+cd backend
+pytest
+```
+
+## AI 配置
+
+系统支持配置 AI Provider 用于题目生成：
+
+1. 运行管理员模式：`python -m desktop.launcher --admin`
+2. 访问 AI 管理页面
+3. 选择 Provider（Fake / DeepSeek）
+4. 输入 API Key 并保存（使用 Windows 凭据管理器安全存储）
 
 ## 安全说明
 
-仓库不包含真实 API Key。API Key 输入框默认空白，本阶段不应输入生产密钥；即使填写也只存于当前会话，MockAIService 不会访问 DeepSeek。
+- 仓库不包含真实 API Key，默认为空
+- API Key 使用 Windows 凭据管理器安全存储
+- 敏感信息检测已集成到桌面启动器中
+- 学生模式默认不启用 AI 和网络
 
-## 模板代码处理
+## 许可证
 
-已移除 ChatGPT 登录辅助、空 `src/components`/`src/data`/`src/types` 入口和过期模板测试。`worker/`、`vite.config.ts` 与 Cloudflare 构建插件暂时保留，因为 Vinext 的本地构建和渲染测试依赖其 Worker 产物；D1/Drizzle 示例将在确认迁移出 Vinext 构建链后再安全删除。
-
-## 后续阶段
-
-建议下一阶段先确定本地数据模型与迁移策略，再实现安全的服务端 DeepSeek 代理、结构化输出校验、内容哈希去重、失败重试与可观测性。不要在浏览器端持久化或直接发送真实密钥。
+MIT License

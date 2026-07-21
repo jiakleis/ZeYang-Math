@@ -58,3 +58,19 @@ next-env.d.ts
 *.db-shm
 /database/backups/*
 !/database/backups/.gitkeep
+
+# build artifacts and release packages
+/artifacts/
+/user_test/
+/packaging/build/
+
+# desktop runtime data
+/runtime/
+/logs/
+/.openai/
+
+# temporary files and test results
+*.tmp
+*.txt.tmp
+temp_*.txt
+_regression_result.txt

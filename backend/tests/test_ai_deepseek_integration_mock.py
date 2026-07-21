@@ -4,6 +4,7 @@ from typing import Any
 from sqlalchemy import func, select
 
 from app.api.v1.routes.ai_generation import get_deepseek_http_client
+from app.api.v1.routes.ai_config import get_ai_config_api_service
 from app.core.config import get_settings
 from app.models import AICandidateQuestion, AILog, KnowledgePoint, Question
 
@@ -87,11 +88,15 @@ def request_payload() -> dict[str, Any]:
 
 
 def configure_deepseek(monkeypatch) -> None:
+    monkeypatch.setenv("APPLICATION_MODE", "self_use")
+    monkeypatch.setenv("AI_ENABLED", "true")
+    monkeypatch.setenv("AI_NETWORK_ENABLED", "true")
     monkeypatch.setenv("AI_PROVIDER", "deepseek")
     monkeypatch.setenv("AI_MODEL", "deepseek-chat")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     monkeypatch.setenv("AI_MAX_RETRIES", "2")
     get_settings.cache_clear()
+    get_ai_config_api_service.cache_clear()
 
 
 def test_mock_deepseek_full_api_chain_persists_candidate_and_usage(
@@ -106,6 +111,7 @@ def test_mock_deepseek_full_api_chain_persists_candidate_and_usage(
     finally:
         api_client.app.dependency_overrides.pop(get_deepseek_http_client, None)
         get_settings.cache_clear()
+        get_ai_config_api_service.cache_clear()
 
     assert response.status_code == 200
     data = response.json()["data"]
@@ -133,6 +139,7 @@ def test_mock_timeout_retries_then_succeeds(api_client, db_session, monkeypatch)
     finally:
         api_client.app.dependency_overrides.pop(get_deepseek_http_client, None)
         get_settings.cache_clear()
+        get_ai_config_api_service.cache_clear()
     assert response.status_code == 200
     logs = list(db_session.scalars(select(AILog).order_by(AILog.attempt)))
     assert len(client.calls) == 2
@@ -150,6 +157,7 @@ def test_mock_401_is_configuration_error_without_retry(api_client, db_session, m
     finally:
         api_client.app.dependency_overrides.pop(get_deepseek_http_client, None)
         get_settings.cache_clear()
+        get_ai_config_api_service.cache_clear()
     assert response.status_code == 503
     assert response.json()["error"]["message"] == "AI_CONFIGURATION_ERROR"
     assert len(client.calls) == 1

@@ -6,6 +6,18 @@ class AIConfigurationError(AIError):
     code = "AI_CONFIGURATION_ERROR"
 
 
+class CredentialStoreError(AIConfigurationError):
+    code = "AI_CREDENTIAL_STORE_ERROR"
+
+
+class CredentialStoreUnavailableError(CredentialStoreError):
+    code = "AI_CREDENTIAL_STORE_UNAVAILABLE"
+
+
+class AICredentialNotConfiguredError(AIConfigurationError):
+    code = "AI_CREDENTIAL_NOT_CONFIGURED"
+
+
 class AINetworkDisabledError(AIConfigurationError):
     code = "AI_NETWORK_DISABLED"
 

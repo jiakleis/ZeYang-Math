@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import api_router
 from app.core.config import get_settings
+from app.frontend import install_frontend_routes
 from app.schemas.common import ApiError, ApiFailure
 
 settings = get_settings()
@@ -17,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(api_router, prefix=settings.api_v1_prefix)
+install_frontend_routes(app)
 
 
 @app.exception_handler(RequestValidationError)

@@ -8,6 +8,7 @@ from app.api.v1.routes.learning_data import router as learning_data_router
 from app.api.v1.routes.ai import router as ai_router
 from app.api.v1.routes.ai_generation import router as ai_generation_router
 from app.api.v1.routes.ai_candidates import router as ai_candidates_router
+from app.api.v1.routes.ai_config import router as ai_config_router
 
 api_router = APIRouter()
 api_router.include_router(health_router)
@@ -18,3 +19,4 @@ api_router.include_router(learning_data_router)
 api_router.include_router(ai_router)
 api_router.include_router(ai_generation_router)
 api_router.include_router(ai_candidates_router)
+api_router.include_router(ai_config_router)

@@ -13,10 +13,15 @@ from app.repositories import KnowledgePointRepository
 from app.schemas.entities import KnowledgePointCreate
 from app.schemas.entities import Difficulty, QuestionOption, QuestionType
 from pydantic import BaseModel, ConfigDict
+from app.core.resources import ResourcePaths
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_SEED_PATH = PROJECT_ROOT / "database" / "seeds" / "knowledge_points" / "knowledge_points.v1.json"
-DEFAULT_QUESTION_SEED_PATH = PROJECT_ROOT / "database" / "seeds" / "questions" / "questions.v1.json"
+
+def default_seed_path() -> Path:
+    return ResourcePaths.discover().knowledge_seed
+
+
+def default_question_seed_path() -> Path:
+    return ResourcePaths.discover().question_seed
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +44,8 @@ class QuestionSeed(BaseModel):
     total_score: float
 
 
-def load_knowledge_seed(path: Path = DEFAULT_SEED_PATH) -> list[KnowledgePointCreate]:
+def load_knowledge_seed(path: Path | None = None) -> list[KnowledgePointCreate]:
+    path = path or default_seed_path()
     payload = json.loads(path.read_text(encoding="utf-8"))
     points = TypeAdapter(list[KnowledgePointCreate]).validate_python(payload)
     codes = [point.code for point in points]
@@ -49,7 +55,7 @@ def load_knowledge_seed(path: Path = DEFAULT_SEED_PATH) -> list[KnowledgePointCr
     return points
 
 
-def import_knowledge_seed(session: Session, path: Path = DEFAULT_SEED_PATH) -> SeedResult:
+def import_knowledge_seed(session: Session, path: Path | None = None) -> SeedResult:
     repository = KnowledgePointRepository(session)
     inserted = 0
     updated = 0
@@ -67,7 +73,8 @@ def import_knowledge_seed(session: Session, path: Path = DEFAULT_SEED_PATH) -> S
     return SeedResult(inserted=inserted, updated=updated, total=inserted + updated)
 
 
-def load_question_seed(path: Path = DEFAULT_QUESTION_SEED_PATH) -> list[QuestionSeed]:
+def load_question_seed(path: Path | None = None) -> list[QuestionSeed]:
+    path = path or default_question_seed_path()
     payload = json.loads(path.read_text(encoding="utf-8"))
     questions = TypeAdapter(list[QuestionSeed]).validate_python(payload)
     ids = [question.id for question in questions]
@@ -76,7 +83,7 @@ def load_question_seed(path: Path = DEFAULT_QUESTION_SEED_PATH) -> list[Question
     return questions
 
 
-def import_question_seed(session: Session, path: Path = DEFAULT_QUESTION_SEED_PATH) -> SeedResult:
+def import_question_seed(session: Session, path: Path | None = None) -> SeedResult:
     inserted = 0
     updated = 0
     for seed in load_question_seed(path):
@@ -122,8 +129,8 @@ def main() -> None:
     from app.database.session import get_session_factory
 
     parser = argparse.ArgumentParser(description="导入知识点种子数据")
-    parser.add_argument("--file", type=Path, default=DEFAULT_SEED_PATH)
-    parser.add_argument("--questions-file", type=Path, default=DEFAULT_QUESTION_SEED_PATH)
+    parser.add_argument("--file", type=Path, default=default_seed_path())
+    parser.add_argument("--questions-file", type=Path, default=default_question_seed_path())
     args = parser.parse_args()
     with get_session_factory() as session:
         result = import_knowledge_seed(session, args.file)

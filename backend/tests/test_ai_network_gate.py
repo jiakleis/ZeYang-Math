@@ -3,6 +3,7 @@ import pytest
 from app.ai.errors import AIConfigurationError, AINetworkDisabledError
 from app.ai.providers import DeepSeekHttpClient, DeepSeekProvider, get_ai_provider
 from app.core.config import Settings, get_settings
+from app.api.v1.routes.ai_config import get_ai_config_api_service
 
 
 def deepseek_settings(**overrides) -> Settings:
@@ -55,12 +56,15 @@ def test_network_configuration_defaults_are_off(monkeypatch) -> None:
 
 
 def test_generation_api_is_blocked_before_provider_when_network_is_off(api_client, monkeypatch) -> None:
+    monkeypatch.setenv("APPLICATION_MODE", "self_use")
+    monkeypatch.setenv("AI_ENABLED", "true")
     monkeypatch.setenv("AI_PROVIDER", "deepseek")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     monkeypatch.setenv("DEEPSEEK_BASE_URL", "https://api.deepseek.example")
     monkeypatch.setenv("AI_NETWORK_ENABLED", "false")
     monkeypatch.setenv("REAL_AI_TEST", "false")
     get_settings.cache_clear()
+    get_ai_config_api_service.cache_clear()
     try:
         response = api_client.post("/api/v1/ai/generation/candidates", json={
             "knowledgePointId": "not-reached",
@@ -72,6 +76,7 @@ def test_generation_api_is_blocked_before_provider_when_network_is_off(api_clien
         })
     finally:
         get_settings.cache_clear()
+        get_ai_config_api_service.cache_clear()
     assert response.status_code == 503
     assert response.json()["error"]["message"] == "AI_NETWORK_DISABLED"
     assert "test-key" not in response.text

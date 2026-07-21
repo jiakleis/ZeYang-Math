@@ -22,9 +22,10 @@ from app.ai.schemas import (
     GenerateCandidatesResponse,
     GenerationBatchResponse,
 )
-from app.ai.providers import get_ai_provider
 from app.ai.providers.deepseek_models import DeepSeekHttpTransport
 from app.ai.interfaces import AIProvider
+from app.ai.configuration_api_service import AIConfigurationAPIService
+from app.api.v1.routes.ai_config import get_ai_config_api_service
 from app.core.config import get_settings
 from app.database import get_db
 from app.schemas.common import ApiResponse
@@ -60,11 +61,10 @@ def get_deepseek_http_client() -> DeepSeekHttpTransport | None:
 
 def get_generation_ai_provider(
     http_client: DeepSeekHttpTransport | None = Depends(get_deepseek_http_client),
+    configuration: AIConfigurationAPIService = Depends(get_ai_config_api_service),
 ) -> AIProvider:
-    settings = get_settings()
     try:
-        return get_ai_provider(
-            settings,
+        return configuration.create_provider(
             fake_mode="validQuestions",
             http_client=http_client,
         )

@@ -32,8 +32,17 @@ function trimTrailingSlash(value: string) {
   return value.replace(/\/+$/, "");
 }
 
+function configuredBaseUrl() {
+  if (typeof window !== "undefined") {
+    const { hostname, port } = window.location;
+    const isDesktopOrigin = hostname === "127.0.0.1" && !["3000", "3001"].includes(port);
+    if (isDesktopOrigin) return "";
+  }
+  return process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+}
+
 export function createApiClient(options: ApiClientOptions = {}) {
-  const baseUrl = trimTrailingSlash(options.baseUrl ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000");
+  const baseUrl = trimTrailingSlash(options.baseUrl ?? configuredBaseUrl());
   const fetcher = options.fetch ?? globalThis.fetch;
 
   async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -64,6 +73,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     post: <T>(path: string, data?: unknown) => request<T>(path, { method: "POST", body: data === undefined ? undefined : JSON.stringify(data) }),
     put: <T>(path: string, data: unknown) => request<T>(path, { method: "PUT", body: JSON.stringify(data) }),
     patch: <T>(path: string, data: unknown) => request<T>(path, { method: "PATCH", body: JSON.stringify(data) }),
+    delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
   };
 }
 
